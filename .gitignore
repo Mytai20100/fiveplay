@@ -9,3 +9,4 @@ public/
 node_modules/
 serve.mjs
 serve-all.sh
+# 53 GB of game payloads: too big for a mirrors repo, and they live on this disk only
