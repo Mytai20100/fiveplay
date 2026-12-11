@@ -1,39 +1,39 @@
-# fiveplay / games — hướng dẫn nhanh
+# fiveplay / games — quick guide
 
-`games/` chứa 6 bản clone FivePlay đã bỏ quảng cáo, tổng ~49 GB. **Không nằm trong git**
-(GitHub chặn file >100 MiB, repo giới hạn ~5 GB) — chỉ nằm trên máy chủ này.
+`games/` holds the six ad-stripped FivePlay clones, ~49 GiB total. **Not in git** (GitHub
+rejects files over 100 MiB and caps repo storage around 5 GB) — it only exists on this machine.
 
 ```
-games/GTAV/          GTA V (WebGPU)        17.0 GiB   12 221 file
-games/GTAV_legacy/   GTA V v1               19.6 GiB    5 889 file
-games/GTA4/          GTA IV                  7.4 GiB      335 file  (gồm iso 7.8 GB)
-games/GTASA/         GTA San Andreas         4.2 GiB       39 file  (gồm iso 4.5 GB)
-games/Vicecity/      GTA Vice City           0.5 GiB   10 850 file
-games/GTAIII/        GTA III                 0.3 GiB      207 file
+games/GTAV/          GTA V (WebGPU)        17.0 GiB   12 221 files
+games/GTAV_legacy/   GTA V v1              19.6 GiB    5 889 files
+games/GTA4/          GTA IV                 7.4 GiB      335 files  (incl. 7.8 GB iso)
+games/GTASA/         GTA San Andreas        4.2 GiB       39 files  (incl. 4.5 GB iso)
+games/Vicecity/      GTA Vice City          0.5 GiB   10 850 files
+games/GTAIII/        GTA III                0.3 GiB      207 files
 ```
 
-`games.manifest.json` ghi số file/byte/port của từng bản (kiểm tra: `du -sb games/*`).
+`games.manifest.json` records file count, bytes and port per game (sanity check: `du -sb games/*`).
 
-## Khôi phục / dựng lại dữ liệu
+## Restore / rebuild the payloads
 
-Repo dữ liệu: **https://gitlab.com/Mytai20100/fiveplay_data**
+Data repo: **https://gitlab.com/Mytai20100/fiveplay_data**
 
 ```sh
 git clone https://gitlab.com/Mytai20100/fiveplay_data.git && cd fiveplay_data
 sha256sum -c payload.sha256
 cat payload/GTAIII.tar.part-*   | tar -C /mnt/hdd/fiveplay/games -xf -
 cat payload/Vicecity.tar.part-* | tar -C /mnt/hdd/fiveplay/games -xf -
-node clone-games.mjs GTA4 GTASA GTAV GTAV_legacy   # 4 bản lớn: crawl lại từ upstream rồi strip ads
+node clone-games.mjs GTA4 GTASA GTAV GTAV_legacy   # large four: crawl upstream again, ads stripped
 ```
 
-Kiểm tra đủ file: `cd games/GTA4 && find . -type f -printf '%s %P\n' | sort -k2 | diff - ../../fiveplay_data/GTA4.files.txt`
+Verify nothing is missing: `cd games/GTA4 && find . -type f -printf '%s %P\n' | sort -k2 | diff - ../../fiveplay_data/GTA4.files.txt`
 
-## Chạy
+## Run
 
 ```sh
 ./serve-all.sh
 ```
-| port | nội dung |
+| port | serves |
 |---|---|
 | 8105 | portal (`index.html`) |
 | 8099 | GTAV |
@@ -43,25 +43,25 @@ Kiểm tra đủ file: `cd games/GTA4 && find . -type f -printf '%s %P\n' | sort
 | 8103 | GTASA |
 | 8104 | GTAIII |
 
-Truy cập LAN: `http://<ip-máy-này>:8105/`. Mỗi game cần port riêng vì engine gọi
-đường dẫn tuyệt đối (`/build/package/...`).
+On the LAN: `http://<this-machine-ip>:8105/`. Each game needs its own port because the
+engines request absolute paths (`/build/package/...`) and would collide on one root.
 
-## Public ra internet
+## Public access
 
-Portal tĩnh đã deploy: <https://mytai20100.github.io/fiveplay/>.
-Game không đưa lên static host được, nên expose bằng tunnel có sẵn trên máy:
+The static portal is already deployed: <https://mytai20100.github.io/fiveplay/>.
+Games cannot go on a static host, so expose them through the tunnel that ships here:
 
 ```sh
-./tunnel.sh            # in ra URL công khai cho cả 7 cổng
+./tunnel.sh            # prints public URLs for all seven ports
 ```
 
-## Ghi chú
+## Notes
 
-- Ads đã bỏ khỏi mọi trang HTML (`monetag`, `quge5.com`, `alwingulla.com` + loader inline).
-  Kiểm tra: `grep -rE 'monetag|quge5|alwingulla' games/*/index.html games/*/game.html`.
-- 2 file 404 là của upstream, không phải clone: `GTA4/wgsl/0000000000000000.wgsl`,
-  `GTASA/audio-tap.js`; `Vicecity` thiếu `infurnus.dff` / `infernus.txd` (upstream cũng 404).
-- `Vicecity/serve.mjs` tự tải bù asset `/vcsky/*` từ `vc.fiveplay.lol` rồi cache lại —
-  lần đầu chơi cần mạng, sau đó chạy offline.
-- Ổ `/mnt/hdd` là exfat: phải mount bằng `uid=1000` thì node mới ghi được cache
+- Ads are stripped from every HTML page (`monetag`, `quge5.com`, `alwingulla.com` + the inline
+  loader). Check: `grep -rE 'monetag|quge5|alwingulla' games/*/index.html games/*/game.html`.
+- The two 404s are upstream, not clone defects: `GTA4/wgsl/0000000000000000.wgsl`,
+  `GTASA/audio-tap.js`; `Vicecity` misses `infurnus.dff` / `infernus.txd` (404 upstream too).
+- `Vicecity/serve.mjs` warms `/vcsky/*` assets from `vc.fiveplay.lol` and caches them —
+  first play needs network, after that it runs offline.
+- `/mnt/hdd` is exfat: node can only write when the mount says so
   (`sudo mount -o remount,uid=1000,gid=1000 /mnt/hdd`).
