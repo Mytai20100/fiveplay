@@ -14,6 +14,20 @@ games/GTAIII/        GTA III                 0.3 GiB      207 file
 
 `games.manifest.json` ghi số file/byte/port của từng bản (kiểm tra: `du -sb games/*`).
 
+## Khôi phục / dựng lại dữ liệu
+
+Repo dữ liệu: **https://gitlab.com/Mytai20100/fiveplay_data**
+
+```sh
+git clone https://gitlab.com/Mytai20100/fiveplay_data.git && cd fiveplay_data
+sha256sum -c payload.sha256
+cat payload/GTAIII.tar.part-*   | tar -C /mnt/hdd/fiveplay/games -xf -
+cat payload/Vicecity.tar.part-* | tar -C /mnt/hdd/fiveplay/games -xf -
+node clone-games.mjs GTA4 GTASA GTAV GTAV_legacy   # 4 bản lớn: crawl lại từ upstream rồi strip ads
+```
+
+Kiểm tra đủ file: `cd games/GTA4 && find . -type f -printf '%s %P\n' | sort -k2 | diff - ../../fiveplay_data/GTA4.files.txt`
+
 ## Chạy
 
 ```sh
