@@ -1,0 +1,32 @@
+{
+  "GTA4": {
+    "bytes": 7917388737,
+    "files": 335,
+    "port": 8102
+  },
+  "GTAIII": {
+    "bytes": 344003350,
+    "files": 207,
+    "port": 8104
+  },
+  "GTASA": {
+    "bytes": 4538688311,
+    "files": 39,
+    "port": 8103
+  },
+  "GTAV": {
+    "bytes": 18217641917,
+    "files": 12221,
+    "port": 8099
+  },
+  "GTAV_legacy": {
+    "bytes": 21088592005,
+    "files": 5889,
+    "port": 8101
+  },
+  "Vicecity": {
+    "bytes": 553170262,
+    "files": 10850,
+    "port": 8100
+  }
+}
