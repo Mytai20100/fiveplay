@@ -1,7 +1,6 @@
-# game payloads: ~49 GB on the machine that serves them, never in this repo
+# game payloads: ~49 GB on this machine only, never in git
 # (GitHub rejects files >100 MiB and caps the repo near 5 GB)
-games/
+games/*
+!games/README.md
 public/
 node_modules/
-serve.mjs
-serve-all.sh
