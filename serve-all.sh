@@ -15,3 +15,4 @@ start games/GTAV_legacy 8101
 start games/GTA4     8102
 start games/GTASA    8103
 start games/GTAIII   8104
+start /mnt/idk/GTAV_v4  8106
