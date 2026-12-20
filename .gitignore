@@ -2,5 +2,9 @@
 # (GitHub rejects files >100 MiB and caps the repo near 5 GB)
 games/*
 !games/README.md
+# the v4 server is code, not payload: it carries the /rv proxy the clone needs
+!games/GTAV_v4/
+games/GTAV_v4/*
+!games/GTAV_v4/serve.mjs
 public/
 node_modules/
